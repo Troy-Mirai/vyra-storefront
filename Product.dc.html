@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant:wght@400;500;600&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { font-family: 'Jost', sans-serif; color: #2A2A2A; background: #F5F3F0; -webkit-font-smoothing: antialiased; }
+  a { text-decoration: none; color: inherit; }
+  button, input, select { font-family: inherit; }
+  ::selection { background: #2A2A2A; color: #F5F3F0; }
+  *::-webkit-scrollbar { height: 8px; width: 8px; }
+  *::-webkit-scrollbar-thumb { background: #D4C5B9; border-radius: 8px; }
+</style>
+</helmet>
+<div style="{{ rootStyle }}">
+
+  <!-- HEADER -->
+  <header style="position:fixed; top:0; left:0; right:0; height:72px; z-index:50; background:rgba(245,243,240,0.82); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border-bottom:1px solid #E4DACE; display:flex; align-items:center; padding:0 var(--pad,72px);">
+    <div style="flex:1; display:flex; align-items:center; gap:16px;">
+      <button onClick="{{ openNav }}" aria-label="Menu" style="display:var(--show-mobile,none); align-items:center; justify-content:center; width:38px; height:38px; margin-left:-8px; background:none; border:none; cursor:pointer; flex-direction:column; gap:5px;">
+        <span style="display:block; width:20px; height:1.5px; background:#2A2A2A;"></span>
+        <span style="display:block; width:20px; height:1.5px; background:#2A2A2A;"></span>
+      </button>
+      <a href="Vyra%20Homepage.dc.html" style="font-family:'Cormorant',serif; font-weight:600; font-size:23px; letter-spacing:0.34em; color:#2A2A2A;">VYRA</a>
+    </div>
+    <nav style="display:var(--show-desktop,flex); align-items:center; gap:34px; font-size:12.5px; letter-spacing:0.16em; text-transform:uppercase; color:#4A4540;">
+      <a href="Collection.dc.html#core" style="padding:4px 0;">Core</a>
+      <a href="Collection.dc.html#kael" style="padding:4px 0;">Kael</a>
+      <a href="Collection.dc.html#leather" style="padding:4px 0;">Leather</a>
+      <a href="About.dc.html" style="padding:4px 0;">About</a>
+    </nav>
+    <div style="flex:1; display:flex; align-items:center; justify-content:flex-end; gap:18px;">
+      <button onClick="{{ toggleSearch }}" aria-label="Search" style="width:34px; height:34px; display:flex; align-items:center; justify-content:center; background:none; border:none; cursor:pointer; color:#2A2A2A;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.5" y2="16.5"></line></svg>
+      </button>
+      <button onClick="{{ openCart }}" aria-label="Cart" style="position:relative; width:34px; height:34px; display:flex; align-items:center; justify-content:center; background:none; border:none; cursor:pointer; color:#2A2A2A;">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M6 8h12l-1 12H7L6 8z"></path><path d="M9 8V6a3 3 0 0 1 6 0v2"></path></svg>
+        <sc-if value="{{ hasCart }}" hint-placeholder-val="{{ false }}">
+          <span style="position:absolute; top:-3px; right:-5px; min-width:16px; height:16px; padding:0 4px; border-radius:9px; background:#2A2A2A; color:#F5F3F0; font-size:10px; font-weight:500; display:flex; align-items:center; justify-content:center;">{{ cartCountLabel }}</span>
+        </sc-if>
+      </button>
+    </div>
+  </header>
+
+  <!-- SEARCH -->
+  <div style="position:fixed; top:72px; left:0; right:0; z-index:49; height:{{ searchH }}; overflow:hidden; background:#F5F3F0; border-bottom:1px solid #E4DACE; transition:height 0.32s cubic-bezier(0.4,0,0.2,1);">
+    <div style="max-width:760px; margin:0 auto; padding:0 var(--pad,72px); height:64px; display:flex; align-items:center; gap:18px;">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9A9185" stroke-width="1.4"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.5" y2="16.5"></line></svg>
+      <input value="{{ searchQuery }}" onInput="{{ onSearch }}" onKeyDown="{{ onSearchKey }}" placeholder="Search cases, series, colours…  (press Enter)" style="flex:1; border:none; background:none; outline:none; font-size:16px; color:#2A2A2A;">
+    </div>
+  </div>
+
+  <!-- OVERLAY -->
+  <div onClick="{{ closeAll }}" style="position:fixed; inset:0; z-index:60; background:rgba(22,20,18,0.42); opacity:{{ overlayOpacity }}; pointer-events:{{ overlayShow }}; transition:opacity 0.34s ease;"></div>
+
+  <!-- MOBILE NAV -->
+  <div style="position:fixed; top:0; left:0; bottom:0; width:min(330px,86%); z-index:61; background:#F5F3F0; transform:translateX({{ navX }}); transition:transform 0.4s cubic-bezier(0.16,1,0.3,1); display:flex; flex-direction:column; padding:26px;">
+    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:38px;">
+      <span style="font-family:'Cormorant',serif; font-weight:600; font-size:21px; letter-spacing:0.34em;">VYRA</span>
+      <button onClick="{{ closeNav }}" aria-label="Close" style="background:none; border:none; cursor:pointer; font-size:24px; line-height:1;">&times;</button>
+    </div>
+    <nav style="display:flex; flex-direction:column; gap:6px;">
+      <a href="Collection.dc.html#core" style="font-family:'Cormorant',serif; font-size:30px; padding:8px 0; border-bottom:1px solid #E4DACE;">Core Series</a>
+      <a href="Collection.dc.html#kael" style="font-family:'Cormorant',serif; font-size:30px; padding:8px 0; border-bottom:1px solid #E4DACE;">Kael Series</a>
+      <a href="Collection.dc.html#leather" style="font-family:'Cormorant',serif; font-size:30px; padding:8px 0; border-bottom:1px solid #E4DACE;">Leather Series</a>
+    </nav>
+    <div style="margin-top:auto; display:flex; flex-direction:column; gap:14px; font-size:13px; color:#6B6258;">
+      <a href="About.dc.html">About Vyra</a>
+      <a href="Vyra%20Homepage.dc.html">Home</a>
+    </div>
+  </div>
+
+  <!-- MINI-CART -->
+  <aside style="position:fixed; top:0; right:0; bottom:0; width:min(420px,100%); z-index:61; background:#F7F5F2; transform:translateX({{ cartX }}); transition:transform 0.42s cubic-bezier(0.16,1,0.3,1); display:flex; flex-direction:column; box-shadow:-20px 0 50px rgba(0,0,0,0.10);">
+    <div style="display:flex; align-items:center; justify-content:space-between; padding:24px 26px; border-bottom:1px solid #E4DACE;">
+      <div style="display:flex; align-items:baseline; gap:10px;">
+        <span style="font-family:'Cormorant',serif; font-size:24px; font-weight:600;">Your Cart</span>
+        <span style="font-size:12px; letter-spacing:0.1em; color:#9A9185;">{{ cartCountLabel }} items</span>
+      </div>
+      <button onClick="{{ closeCart }}" aria-label="Close" style="background:none; border:none; cursor:pointer; font-size:26px; line-height:1;">&times;</button>
+    </div>
+    <sc-if value="{{ hasCart }}" hint-placeholder-val="{{ false }}">
+      <div style="flex:1; overflow-y:auto; padding:8px 26px;">
+        <sc-for list="{{ cartItems }}" as="ci" hint-placeholder-count="2">
+          <div style="display:flex; gap:16px; padding:20px 0; border-bottom:1px solid #ECE3D8;">
+            <div style="position:relative; width:74px; height:92px; flex:0 0 auto; border-radius:4px; overflow:hidden; background:repeating-linear-gradient(135deg, rgba(42,42,42,0.05) 0 2px, transparent 2px 12px), #ECE6DE;">
+              <span style="position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-family:ui-monospace,monospace; font-size:8px; letter-spacing:0.1em; color:#8A8178; text-align:center; padding:6px;">{{ ci.label }}</span>
+            </div>
+            <div style="flex:1; display:flex; flex-direction:column;">
+              <div style="display:flex; justify-content:space-between; gap:10px;">
+                <span style="font-family:'Cormorant',serif; font-size:19px; line-height:1.15;">{{ ci.name }}</span>
+                <span style="font-size:14px; white-space:nowrap;">{{ ci.lineLabel }}</span>
+              </div>
+              <span style="font-size:11px; letter-spacing:0.12em; text-transform:uppercase; color:#9A9185; margin-top:3px;">{{ ci.series }} Series</span>
+              <div style="margin-top:auto; display:flex; align-items:center; justify-content:space-between;">
+                <div style="display:flex; align-items:center; border:1px solid #D4C5B9; border-radius:4px;">
+                  <button onClick="{{ ci.onDec }}" style="width:28px; height:28px; background:none; border:none; cursor:pointer; font-size:15px;">&minus;</button>
+                  <span style="min-width:22px; text-align:center; font-size:13px;">{{ ci.qtyLabel }}</span>
+                  <button onClick="{{ ci.onInc }}" style="width:28px; height:28px; background:none; border:none; cursor:pointer; font-size:15px;">+</button>
+                </div>
+                <button onClick="{{ ci.onRemove }}" style="background:none; border:none; cursor:pointer; font-size:11px; letter-spacing:0.08em; text-transform:uppercase; color:#9A9185; text-decoration:underline; text-underline-offset:3px;">Remove</button>
+              </div>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+      <div style="padding:22px 26px; border-top:1px solid #E4DACE;">
+        <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:4px;">
+          <span style="font-size:13px; letter-spacing:0.1em; text-transform:uppercase; color:#6B6258;">Subtotal</span>
+          <span style="font-family:'Cormorant',serif; font-size:26px; font-weight:600;">{{ subtotalLabel }}</span>
+        </div>
+        <p style="margin:0 0 16px; font-size:12px; color:#9A9185;">Shipping &amp; taxes calculated at checkout.</p>
+        <button style="width:100%; padding:16px; background:#2A2A2A; color:#F5F3F0; border:none; border-radius:4px; cursor:pointer; font-size:12.5px; letter-spacing:0.18em; text-transform:uppercase;" style-hover="background:#3D3D3D;">Proceed to Checkout</button>
+      </div>
+    </sc-if>
+    <sc-if value="{{ cartEmpty }}" hint-placeholder-val="{{ true }}">
+      <div style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px; padding:40px; text-align:center;">
+        <p style="margin:0; font-family:'Cormorant',serif; font-size:22px;">Your cart is empty</p>
+        <button onClick="{{ closeCart }}" style="padding:13px 28px; background:#2A2A2A; color:#F5F3F0; border:none; border-radius:4px; cursor:pointer; font-size:12px; letter-spacing:0.16em; text-transform:uppercase;">Keep Shopping</button>
+      </div>
+    </sc-if>
+  </aside>
+
+  <!-- MAIN -->
+  <main style="padding-top:72px; padding-bottom:var(--main-pb,0px);">
+    <!-- breadcrumb -->
+    <div style="padding:30px var(--pad,72px) 0; font-size:12px; letter-spacing:0.08em; color:#9A9185; display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+      <a href="Vyra%20Homepage.dc.html" style="color:#9A9185;" style-hover="color:#2A2A2A;">Home</a><span>/</span>
+      <a href="{{ seriesHref }}" style="color:#9A9185;" style-hover="color:#2A2A2A;">{{ p.series }} Series</a><span>/</span>
+      <span style="color:#2A2A2A;">{{ p.shortName }}</span>
+    </div>
+
+    <!-- product -->
+    <div style="display:grid; grid-template-columns:var(--pd-cols,1.1fr 1fr); gap:var(--pd-gap,56px); padding:28px var(--pad,72px) 0; align-items:start;">
+
+      <!-- GALLERY -->
+      <div style="display:flex; flex-direction:var(--gal-dir,row-reverse); gap:16px; position:var(--gal-pos,sticky); top:96px;">
+        <div style="flex:1; min-width:0;">
+          <div style="position:relative; aspect-ratio:1/1; border-radius:6px; overflow:hidden; background:#ECE6DE; cursor:zoom-in;">
+            <div style="position:absolute; inset:0; background:repeating-linear-gradient(135deg, rgba(42,42,42,0.05) 0 2px, transparent 2px 15px), #ECE6DE; transform:{{ mainScale }}; transition:transform 0.6s cubic-bezier(0.16,1,0.3,1);" onMouseEnter="{{ zoomIn }}" onMouseLeave="{{ zoomOut }}"></div>
+            <span style="position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-family:ui-monospace,monospace; font-size:12px; letter-spacing:0.2em; color:#8A8178; pointer-events:none;">{{ mainLabel }}</span>
+            <span style="position:absolute; bottom:14px; right:14px; font-size:10px; letter-spacing:0.12em; text-transform:uppercase; color:#9A9185; background:rgba(245,243,240,0.85); padding:5px 10px; border-radius:999px; pointer-events:none;">Hover to zoom</span>
+          </div>
+        </div>
+        <div style="display:flex; flex-direction:var(--thumb-dir,column); gap:12px; flex:0 0 auto;">
+          <sc-for list="{{ thumbs }}" as="t" hint-placeholder-count="4">
+            <button onClick="{{ t.onClick }}" style="position:relative; width:var(--thumb-sz,72px); height:var(--thumb-sz,72px); border-radius:4px; overflow:hidden; cursor:pointer; padding:0; background:repeating-linear-gradient(135deg, rgba(42,42,42,0.05) 0 2px, transparent 2px 11px), #ECE6DE; border:1px solid {{ t.border }};">
+              <span style="position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-family:ui-monospace,monospace; font-size:7px; letter-spacing:0.08em; color:#8A8178;">{{ t.tag }}</span>
+            </button>
+          </sc-for>
+        </div>
+      </div>
+
+      <!-- INFO -->
+      <div style="display:flex; flex-direction:column;">
+        <span style="font-size:11px; letter-spacing:0.2em; text-transform:uppercase; color:#9A9185;">{{ p.series }} Series · {{ p.material }}</span>
+        <h1 style="margin:12px 0 0; font-family:'Cormorant',serif; font-weight:500; font-size:2.8rem; line-height:1.04; color:#2A2A2A;">{{ p.title }}</h1>
+        <div style="display:flex; align-items:center; gap:14px; margin-top:14px;">
+          <span style="font-family:'Cormorant',serif; font-size:1.8rem;">{{ p.priceLabel }}</span>
+          <span style="width:1px; height:18px; background:#D4C5B9;"></span>
+          <a href="#reviews" style="font-size:13px; color:#6B6258;" style-hover="color:#2A2A2A;">★ {{ p.rating }} · {{ p.reviews }} reviews</a>
+        </div>
+        <p style="margin:22px 0 0; font-size:15px; line-height:1.7; color:#5A554F; font-weight:300; max-width:460px;">{{ p.desc }}</p>
+
+        <!-- color -->
+        <div style="margin-top:30px;">
+          <div style="display:flex; justify-content:space-between; align-items:baseline;">
+            <span style="font-size:12px; letter-spacing:0.16em; text-transform:uppercase; color:#4A4540;">Colour</span>
+            <span style="font-size:13px; color:#6B6258;">{{ selectedColor }}</span>
+          </div>
+          <div style="display:flex; gap:12px; margin-top:14px;">
+            <sc-for list="{{ colorVariants }}" as="c" hint-placeholder-count="3">
+              <button onClick="{{ c.onSelect }}" aria-label="{{ c.name }}" style="width:38px; height:38px; border-radius:50%; cursor:pointer; padding:0; background:{{ c.swatch }}; border:1px solid #C9BBAD; box-shadow:{{ c.ring }};"></button>
+            </sc-for>
+          </div>
+        </div>
+
+        <!-- qty + add -->
+        <div style="display:flex; gap:14px; margin-top:30px; align-items:stretch; flex-wrap:wrap;">
+          <div style="display:flex; align-items:center; border:1px solid #C9BBAD; border-radius:4px;">
+            <button onClick="{{ decQty }}" style="width:44px; height:52px; background:none; border:none; cursor:pointer; font-size:18px;">&minus;</button>
+            <span style="min-width:40px; text-align:center; font-size:15px;">{{ qtyLabel }}</span>
+            <button onClick="{{ incQty }}" style="width:44px; height:52px; background:none; border:none; cursor:pointer; font-size:18px;">+</button>
+          </div>
+          <button onClick="{{ addToCartMain }}" style="flex:1; min-width:200px; height:52px; background:#2A2A2A; color:#F5F3F0; border:none; border-radius:4px; cursor:pointer; font-size:12.5px; letter-spacing:0.18em; text-transform:uppercase;" style-hover="background:#3D3D3D;">Add to Cart — {{ p.priceLabel }}</button>
+        </div>
+
+        <!-- trust row -->
+        <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-top:30px; padding:22px 0; border-top:1px solid #E4DACE; border-bottom:1px solid #E4DACE;">
+          <sc-for list="{{ trust }}" as="t" hint-placeholder-count="3">
+            <div style="display:flex; flex-direction:column; gap:6px;">
+              <span style="font-size:13px; font-weight:500; color:#2A2A2A;">{{ t.title }}</span>
+              <span style="font-size:12px; line-height:1.5; color:#9A9185;">{{ t.sub }}</span>
+            </div>
+          </sc-for>
+        </div>
+
+        <!-- accordions -->
+        <div style="margin-top:8px;">
+          <sc-for list="{{ accordions }}" as="a" hint-placeholder-count="3">
+            <div style="border-bottom:1px solid #E4DACE;">
+              <button onClick="{{ a.onToggle }}" style="width:100%; display:flex; align-items:center; justify-content:space-between; padding:20px 0; background:none; border:none; cursor:pointer; font-size:13px; letter-spacing:0.1em; text-transform:uppercase; color:#2A2A2A;">
+                <span>{{ a.title }}</span><span style="font-size:18px; color:#9A9185;">{{ a.caret }}</span>
+              </button>
+              <div style="max-height:{{ a.maxH }}; overflow:hidden; transition:max-height 0.35s ease;">
+                <p style="margin:0; padding:0 0 22px; font-size:14px; line-height:1.7; color:#6B6258; font-weight:300;">{{ a.body }}</p>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </div>
+
+    <!-- REVIEWS -->
+    <section id="reviews" style="padding:80px var(--pad,72px) 0; scroll-margin-top:88px;">
+      <div style="display:flex; align-items:flex-end; gap:30px; flex-wrap:wrap; margin-bottom:36px;">
+        <div>
+          <span style="font-size:12px; letter-spacing:0.28em; text-transform:uppercase; color:#9A9185;">Verified reviews</span>
+          <h2 style="margin:10px 0 0; font-family:'Cormorant',serif; font-weight:500; font-size:2.4rem; line-height:1;">What owners say</h2>
+        </div>
+        <div style="display:flex; align-items:baseline; gap:12px;">
+          <span style="font-family:'Cormorant',serif; font-size:3rem; line-height:1;">{{ p.rating }}</span>
+          <div style="display:flex; flex-direction:column;">
+            <span style="font-size:14px; color:#C9A33C;">★★★★★</span>
+            <span style="font-size:12px; color:#9A9185;">{{ p.reviews }} reviews</span>
+          </div>
+        </div>
+      </div>
+      <div style="display:grid; grid-template-columns:var(--rev-cols,repeat(3,1fr)); gap:24px;">
+        <sc-for list="{{ reviews }}" as="r" hint-placeholder-count="3">
+          <div style="background:#FBFAF8; border:1px solid #EBE2D6; border-radius:6px; padding:24px; display:flex; flex-direction:column; gap:12px;">
+            <span style="font-size:14px; color:#C9A33C;">{{ r.stars }}</span>
+            <p style="margin:0; font-size:14px; line-height:1.7; color:#4A4540;">{{ r.text }}</p>
+            <div style="margin-top:auto; display:flex; align-items:center; gap:10px;">
+              <span style="font-size:13px; font-weight:500;">{{ r.name }}</span>
+              <span style="font-size:11px; color:#1F8A5B; letter-spacing:0.04em;">✓ Verified</span>
+            </div>
+            <span style="font-size:11px; color:#9A9185;">{{ r.loc }}</span>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+
+    <!-- CROSS-SELL -->
+    <section style="padding:80px var(--pad,72px) 100px;">
+      <h2 style="margin:0 0 32px; font-family:'Cormorant',serif; font-weight:500; font-size:2.4rem; line-height:1;">You might also like</h2>
+      <div style="display:grid; grid-template-columns:var(--grid-cols,repeat(4,1fr)); gap:26px;">
+        <sc-for list="{{ related }}" as="rp" hint-placeholder-count="4">
+          <a href="{{ rp.href }}" style="display:flex; flex-direction:column; color:inherit;">
+            <div style="position:relative; aspect-ratio:4/5; border-radius:4px; overflow:hidden; background:repeating-linear-gradient(135deg, rgba(42,42,42,0.05) 0 2px, transparent 2px 13px), #ECE6DE;">
+              <span style="position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-family:ui-monospace,monospace; font-size:10px; letter-spacing:0.14em; color:#8A8178;">{{ rp.label }}</span>
+            </div>
+            <div style="display:flex; align-items:baseline; justify-content:space-between; margin-top:13px; gap:8px;">
+              <h3 style="margin:0; font-family:'Cormorant',serif; font-weight:600; font-size:1.25rem;">{{ rp.name }}</h3>
+              <span style="font-size:14px;">{{ rp.priceLabel }}</span>
+            </div>
+            <span style="margin-top:4px; font-size:12px; color:#9A9185;">{{ rp.series }} Series</span>
+          </a>
+        </sc-for>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer style="background:#222020; color:#E8E2DA; padding:64px var(--pad,72px) 34px;">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:24px; flex-wrap:wrap;">
+        <a href="Vyra%20Homepage.dc.html" style="font-family:'Cormorant',serif; font-weight:600; font-size:22px; letter-spacing:0.34em; color:#F5F3F0;">VYRA</a>
+        <div style="display:flex; gap:26px; font-size:13px; color:#C2BAAF; flex-wrap:wrap;">
+          <a href="Collection.dc.html#core">Core</a>
+          <a href="Collection.dc.html#kael">Kael</a>
+          <a href="Collection.dc.html#leather">Leather</a>
+          <a href="About.dc.html">About</a>
+        </div>
+      </div>
+      <div style="margin-top:28px; padding-top:20px; border-top:1px solid #3A3735; font-size:12px; color:#7E7468;">© 2026 Vyra · Crafted in Malaysia, for the Gulf.</div>
+    </footer>
+  </main>
+
+  <!-- STICKY MOBILE ADD BAR -->
+  <div style="position:fixed; bottom:0; left:0; right:0; z-index:55; display:var(--show-mobile,none); align-items:center; gap:14px; padding:14px 22px; background:rgba(245,243,240,0.94); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border-top:1px solid #E4DACE;">
+    <div style="display:flex; flex-direction:column;">
+      <span style="font-size:13px; font-family:'Cormorant',serif; font-size:18px;">{{ p.shortName }}</span>
+      <span style="font-size:13px; color:#6B6258;">{{ p.priceLabel }} · {{ selectedColor }}</span>
+    </div>
+    <button onClick="{{ addToCartMain }}" style="flex:1; height:48px; background:#2A2A2A; color:#F5F3F0; border:none; border-radius:4px; cursor:pointer; font-size:12px; letter-spacing:0.16em; text-transform:uppercase;">Add to Cart</button>
+  </div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+const VYRA_CATALOG = [
+  { id: 'core-ivory', name: 'Core — Ivory', short: 'Core Case', series: 'Core', price: 39, color: 'Ivory', material: 'TPU + Polycarbonate', compat: 'iPhone 15 / 15 Pro', label: '[ CORE · IVORY ]', rating: 4.8, reviews: 212 },
+  { id: 'core-charcoal', name: 'Core — Charcoal', short: 'Core Case', series: 'Core', price: 39, color: 'Charcoal', material: 'TPU + Polycarbonate', compat: 'iPhone 15 / 15 Pro', label: '[ CORE · CHARCOAL ]', rating: 4.8, reviews: 176 },
+  { id: 'core-sand', name: 'Core — Sand', short: 'Core Case', series: 'Core', price: 39, color: 'Sand', material: 'TPU + Polycarbonate', compat: 'iPhone 15 / 15 Pro', label: '[ CORE · SAND ]', rating: 4.7, reviews: 88 },
+  { id: 'core-clear', name: 'Core — Clear', short: 'Core Case', series: 'Core', price: 35, color: 'Clear', material: 'TPU', compat: 'iPhone 15 / 15 Pro', label: '[ CORE · CLEAR ]', rating: 4.6, reviews: 64 },
+  { id: 'kael-carbon', name: 'Kael — Carbon', short: 'Kael Carbon', series: 'Kael', price: 69, color: 'Carbon', material: 'Real Carbon Fibre', compat: 'iPhone 15 Pro / Pro Max', label: '[ KAEL · CARBON ]', rating: 4.9, reviews: 154 },
+  { id: 'kael-aramid', name: 'Kael — Aramid', short: 'Kael Aramid', series: 'Kael', price: 75, color: 'Charcoal', material: 'Aramid Fibre', compat: 'iPhone 15 Pro / Pro Max', label: '[ KAEL · ARAMID ]', rating: 4.9, reviews: 97 },
+  { id: 'kael-alloy', name: 'Kael — Alloy', short: 'Kael Alloy', series: 'Kael', price: 79, color: 'Charcoal', material: 'Aluminium', compat: 'iPhone 15 Pro Max', label: '[ KAEL · ALLOY ]', rating: 4.8, reviews: 61 },
+  { id: 'leather-folio', name: 'Leather Folio — Sand', short: 'Leather Folio', series: 'Leather', price: 59, color: 'Sand', material: 'Full-grain Leather', compat: 'iPhone 15 / 15 Pro', label: '[ LEATHER · FOLIO ]', rating: 4.7, reviews: 98 },
+  { id: 'leather-snap', name: 'Leather Snap — Charcoal', short: 'Leather Snap', series: 'Leather', price: 55, color: 'Charcoal', material: 'Full-grain Leather', compat: 'iPhone 15 / 15 Pro', label: '[ LEATHER · SNAP ]', rating: 4.6, reviews: 72 },
+  { id: 'leather-vegan', name: 'Vegan Leather — Ivory', short: 'Vegan Leather', series: 'Leather', price: 49, color: 'Ivory', material: 'Vegan Leather', compat: 'iPhone 15 / 15 Pro', label: '[ LEATHER · VEGAN ]', rating: 4.5, reviews: 54 }
+];
+const SWATCH = { Ivory: '#EDEAE3', Charcoal: '#2A2A2A', Sand: '#D4C5B9', Clear: 'repeating-linear-gradient(45deg,#E4DED5 0 4px,#F5F3F0 4px 8px)', Carbon: 'repeating-linear-gradient(45deg,#2A2A2A 0 3px,#3D3D3D 3px 6px)', Graphite: '#4A4540', Cognac: '#8A5A3C' };
+const DESC = {
+  Core: 'Everyday protection that disappears in the hand. A precision TPU and polycarbonate shell with reinforced corners, raised camera lip, and tactile buttons — clean lines, no bulk.',
+  Kael: 'Built for the people who do not slow down. A genuine carbon-fibre weave over an impact core, with milled aluminium accents and military-grade drop protection that stays slim.',
+  Leather: 'Quiet luxury you feel before you see. Full-grain leather, hand-finished and made to patina, wrapped around a protective frame with microsuede lining inside.'
+};
+const VARIANTS = {
+  Core: ['Ivory', 'Charcoal', 'Sand', 'Clear'],
+  Kael: ['Carbon', 'Charcoal', 'Graphite'],
+  Leather: ['Sand', 'Charcoal', 'Cognac']
+};
+const REVIEWS = [
+  { stars: '★★★★★', text: 'Slim but it took a waist-height drop onto marble without a mark. Exactly the quiet look I wanted.', name: 'Layla A.', loc: 'Dubai, UAE' },
+  { stars: '★★★★★', text: 'The finish feels far more premium than the price. Buttons are crisp and the camera sits flush on a table.', name: 'Omar K.', loc: 'Riyadh, KSA' },
+  { stars: '★★★★☆', text: 'Beautiful in person — the colour is spot on. Shipping to Jeddah was faster than I expected.', name: 'Sara M.', loc: 'Jeddah, KSA' }
+];
+
+class Component extends DCLogic {
+  state = {
+    pid: 'kael-carbon',
+    activeImg: 0,
+    selectedColor: null,
+    qty: 1,
+    openAcc: 0,
+    zoom: false,
+    vw: (typeof window !== 'undefined') ? window.innerWidth : 1280,
+    cart: this.loadCart(),
+    cartOpen: false,
+    mobileNavOpen: false,
+    searchOpen: false,
+    searchQuery: '',
+  };
+
+  loadCart() { try { return JSON.parse(localStorage.getItem('vyra_cart') || '[]'); } catch (e) { return []; } }
+  saveCart(cart) { try { localStorage.setItem('vyra_cart', JSON.stringify(cart)); } catch (e) {} }
+  setCart(cart, extra) { this.saveCart(cart); this.setState({ cart, ...(extra || {}) }); }
+
+  componentDidMount() {
+    this._onResize = () => this.setState({ vw: window.innerWidth });
+    window.addEventListener('resize', this._onResize);
+    const h = (location.hash || '').replace('#', '');
+    const found = VYRA_CATALOG.find(p => p.id === h);
+    const pid = found ? found.id : 'kael-carbon';
+    const prod = VYRA_CATALOG.find(p => p.id === pid);
+    this.setState({ pid, selectedColor: prod.color });
+  }
+  componentWillUnmount() { if (this._onResize) window.removeEventListener('resize', this._onResize); }
+
+  inc(id) { this.setCart(this.state.cart.map(i => i.id === id ? { ...i, qty: i.qty + 1 } : i)); }
+  dec(id) { this.setCart(this.state.cart.map(i => i.id === id ? { ...i, qty: i.qty - 1 } : i).filter(i => i.qty > 0)); }
+  remove(id) { this.setCart(this.state.cart.filter(i => i.id !== id)); }
+
+  addMain(prod) {
+    const color = this.state.selectedColor || prod.color;
+    const lineId = prod.id + '::' + color;
+    const name = prod.short + ' — ' + color;
+    const ex = this.state.cart.find(i => i.id === lineId);
+    const cart = ex
+      ? this.state.cart.map(i => i.id === lineId ? { ...i, qty: i.qty + this.state.qty } : i)
+      : [...this.state.cart, { id: lineId, name, series: prod.series, price: prod.price, label: '[ ' + prod.series.toUpperCase() + ' · ' + color.toUpperCase() + ' ]', qty: this.state.qty }];
+    this.setCart(cart, { cartOpen: true });
+  }
+
+  renderVals() {
+    const s = this.state;
+    const isMobile = s.vw < 768;
+    const isTablet = s.vw >= 768 && s.vw < 1024;
+    const prod = VYRA_CATALOG.find(p => p.id === s.pid) || VYRA_CATALOG[4];
+    const selectedColor = s.selectedColor || prod.color;
+
+    const rootStyle = {
+      fontFamily: "'Jost', sans-serif", color: '#2A2A2A', background: '#F5F3F0', minHeight: '100vh', position: 'relative', overflowX: 'hidden',
+      '--pad': isMobile ? '20px' : isTablet ? '40px' : '72px',
+      '--show-desktop': isMobile ? 'none' : 'flex',
+      '--show-mobile': isMobile ? 'flex' : 'none',
+      '--pd-cols': isMobile ? '1fr' : '1.1fr 1fr',
+      '--pd-gap': isMobile ? '28px' : '56px',
+      '--gal-dir': isMobile ? 'column' : 'row-reverse',
+      '--gal-pos': isMobile ? 'static' : 'sticky',
+      '--thumb-dir': isMobile ? 'row' : 'column',
+      '--thumb-sz': isMobile ? '60px' : '72px',
+      '--grid-cols': isMobile ? 'repeat(2,1fr)' : isTablet ? 'repeat(2,1fr)' : 'repeat(4,1fr)',
+      '--rev-cols': isMobile ? '1fr' : 'repeat(3,1fr)',
+      '--main-pb': isMobile ? '78px' : '0px'
+    };
+
+    const tags = ['FRONT', 'BACK', 'DETAIL', 'IN HAND'];
+    const thumbs = tags.map((tag, i) => ({
+      tag, border: s.activeImg === i ? '#2A2A2A' : 'transparent',
+      onClick: () => this.setState({ activeImg: i })
+    }));
+    const mainLabel = '[ ' + prod.series.toUpperCase() + ' · ' + selectedColor.toUpperCase() + ' / ' + tags[s.activeImg] + ' ]';
+
+    const colorVariants = (VARIANTS[prod.series] || [prod.color]).map(c => ({
+      name: c, swatch: SWATCH[c] || '#D4C5B9',
+      ring: selectedColor === c ? '0 0 0 2px #2A2A2A, 0 0 0 4px #F5F3F0 inset' : 'none',
+      onSelect: () => this.setState({ selectedColor: c })
+    }));
+
+    const trust = [
+      { title: 'Lifetime warranty', sub: 'Against material defects' },
+      { title: '30-day returns', sub: 'Free, no questions' },
+      { title: '2–4 day delivery', sub: 'Across the GCC' }
+    ];
+
+    const accBodies = [
+      { title: 'Materials & specs', body: prod.material + '. Reinforced TPU corners, raised 1.2mm camera lip and screen bezel, precision-milled ports, and MagSafe-compatible magnet array. Compatible with ' + prod.compat + '.' },
+      { title: 'Shipping & returns', body: 'Free express shipping on orders over $50, delivered in 2–4 working days across the UAE, Saudi Arabia, and the wider GCC. Returns accepted within 30 days in original condition — we cover the return label.' },
+      { title: 'Care', body: 'Wipe with a soft, slightly damp cloth. For leather, avoid prolonged moisture and let the natural grain develop its patina over time. Avoid harsh solvents.' }
+    ];
+    const accordions = accBodies.map((a, i) => ({
+      title: a.title, body: a.body,
+      caret: s.openAcc === i ? '–' : '+',
+      maxH: s.openAcc === i ? '240px' : '0px',
+      onToggle: () => this.setState(st => ({ openAcc: st.openAcc === i ? -1 : i }))
+    }));
+
+    const related = VYRA_CATALOG.filter(p => p.id !== prod.id).sort((a, b) => (a.series === prod.series ? -1 : 1) - (b.series === prod.series ? -1 : 1)).slice(0, isMobile ? 2 : 4)
+      .map(p => ({ ...p, priceLabel: '$' + p.price, href: 'Product.dc.html#' + p.id }));
+
+    const cartCount = s.cart.reduce((a, i) => a + i.qty, 0);
+    const subtotal = s.cart.reduce((a, i) => a + i.price * i.qty, 0);
+    const cartItems = s.cart.map(i => ({ ...i, lineLabel: '$' + (i.price * i.qty), qtyLabel: String(i.qty), onInc: () => this.inc(i.id), onDec: () => this.dec(i.id), onRemove: () => this.remove(i.id) }));
+
+    return {
+      rootStyle,
+      p: { ...prod, title: prod.name, shortName: prod.short, priceLabel: '$' + prod.price, desc: DESC[prod.series] || '' },
+      seriesHref: 'Collection.dc.html#' + prod.series.toLowerCase(),
+      thumbs, mainLabel, mainScale: s.zoom ? 'scale(1.6)' : 'scale(1)',
+      zoomIn: () => this.setState({ zoom: true }), zoomOut: () => this.setState({ zoom: false }),
+      selectedColor, colorVariants,
+      qty: s.qty, qtyLabel: String(s.qty), incQty: () => this.setState(st => ({ qty: st.qty + 1 })), decQty: () => this.setState(st => ({ qty: Math.max(1, st.qty - 1) })),
+      addToCartMain: () => this.addMain(prod),
+      trust, accordions, reviews: REVIEWS, related,
+
+      hasCart: s.cart.length > 0, cartEmpty: s.cart.length === 0, cartItems,
+      cartCountLabel: String(cartCount), subtotalLabel: '$' + subtotal,
+      cartOpen: s.cartOpen, openCart: () => this.setState({ cartOpen: true }), closeCart: () => this.setState({ cartOpen: false }),
+      cartX: s.cartOpen ? '0' : '100%',
+      mobileNavOpen: s.mobileNavOpen, openNav: () => this.setState({ mobileNavOpen: true }), closeNav: () => this.setState({ mobileNavOpen: false }),
+      navX: s.mobileNavOpen ? '0' : '-100%',
+      closeAll: () => this.setState({ cartOpen: false, mobileNavOpen: false }),
+      overlayOpacity: (s.cartOpen || s.mobileNavOpen) ? '1' : '0',
+      overlayShow: (s.cartOpen || s.mobileNavOpen) ? 'auto' : 'none',
+      searchOpen: s.searchOpen, toggleSearch: () => this.setState(p => ({ searchOpen: !p.searchOpen })),
+      searchH: s.searchOpen ? '64px' : '0px',
+      searchQuery: s.searchQuery, onSearch: (e) => this.setState({ searchQuery: e.target.value }),
+      onSearchKey: (e) => { if (e.key === 'Enter' && this.state.searchQuery.trim()) { location.href = 'Search.dc.html#' + encodeURIComponent(this.state.searchQuery.trim()); } }
+    };
+  }
+}
+</script>
+</body>
+</html>
